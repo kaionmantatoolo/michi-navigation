@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           pip install osmium
-          curl --retry 3 -fsSL https://download.geofabrik.de/asia/china/hong-kong/hong-kong-latest.osm.pbf -o hk.pbf
+          curl -4 --retry 2 --retry-all-errors -fsSL https://download.geofabrik.de/asia/china/hong-kong/hong-kong-latest.osm.pbf -o hk.pbf || curl -fsSL https://download.geofabrik.de/asia/china/hong-kong-latest.osm.pbf -o hk.pbf || curl -fsSL https://download.bbbike.org/osm/bbbike/HongKong/HongKong.osm.pbf -o hk.pbf
           python tools/atlas.py hk.pbf | tee provenance.txt
       - uses: actions/upload-artifact@v4
         with:
