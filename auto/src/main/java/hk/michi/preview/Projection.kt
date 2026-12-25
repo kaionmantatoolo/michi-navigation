@@ -23,50 +23,53 @@ class Projection:CarAppService() {
     }
 }
 
-private enum class Mode { MAP, GPS, DEMO }
-private class MapScreen(private val ctx:CarContext):Screen(ctx),DefaultLifecycleObserver,SurfaceCallback,LocationListener {
+private enum class Mode { MAP, GPS, DEMO, ROUTE }
+private class MapScreen(private val ctx:CarContext):Screen(ctx),DefaultLifecycleObserver,SurfaceCallback {
     private val handler=Handler(Looper.getMainLooper())
     private val app=ctx.getCarService(AppManager::class.java)
-    private val gps=ctx.getSystemService(LocationManager::class.java)!!
+
     private var surface:Surface?=null
     private val area=Rect()
-    private var roads=listOf<Road>()
+    private var ready=false
     private var failed=false
     private var active=false
-    private var disposed=false
     private var mode=Mode.MAP
-    private var fix:Location?=null
     private var message=""
     private var started=0L
-    private val loader=Thread {
-        val data=runCatching { readRoads(DataInputStream(ctx.assets.open("hk-roads.bin").buffered())) }
-        handler.post {
-            if(!disposed) {
-                failed=data.isFailure
-                roads=data.getOrDefault(emptyList())
-                draw()
-            }
-        }
+    private val map=PhoneMap(ctx,{}, {ok->ready=ok;failed=!ok;draw()})
+    private val tracker=Tracker(ctx){f,msg->
+        message=msg
+        map.marker=f?.point
+        if(f!=null)map.camera.move(f.point,if(f.precise())19000.0 else 8500.0)
+        draw()
     }
-    init { lifecycle.addObserver(this); loader.start() }
+    private val sync:()->Unit={
+        if(mode!=Mode.DEMO && mode!=Mode.GPS)mode=if(Shared.target!=null)Mode.ROUTE else Mode.MAP
+        draw();invalidate()
+    }
+    init { lifecycle.addObserver(this) }
     override fun onGetTemplate():Template {
         val actions=ActionStrip.Builder()
         fun button(label:String,next:Mode) {
             actions.addAction(Action.Builder().setTitle(label).setOnClickListener { switch(next) }.build())
         }
-        if(mode==Mode.MAP) {
+        if(mode==Mode.MAP || mode==Mode.ROUTE) {
             button("GPS 跟隨",Mode.GPS)
-            button("模擬",Mode.DEMO)
+            if(Shared.target==null)button("模擬",Mode.DEMO)
+            else button(if(mode==Mode.ROUTE)"全圖" else "路線",if(mode==Mode.ROUTE)Mode.MAP else Mode.ROUTE)
         } else button("停止",Mode.MAP)
         return NavigationTemplate.Builder().setActionStrip(actions.build()).build()
     }
     override fun onStart(owner:LifecycleOwner) {
         active=true
+        Shared.listeners.add(sync)
+        sync()
         app.setSurfaceCallback(this)
         draw()
     }
     override fun onStop(owner:LifecycleOwner) {
         active=false
+        Shared.listeners.remove(sync)
         stopTracking()
         mode=Mode.MAP
         app.setSurfaceCallback(null)
@@ -76,8 +79,7 @@ private class MapScreen(private val ctx:CarContext):Screen(ctx),DefaultLifecycle
         invalidate()
     }
     override fun onDestroy(owner:LifecycleOwner) {
-        disposed=true
-        loader.interrupt()
+        map.close()
         stopTracking()
     }
     override fun onSurfaceAvailable(container:SurfaceContainer) {
@@ -93,34 +95,18 @@ private class MapScreen(private val ctx:CarContext):Screen(ctx),DefaultLifecycle
     override fun onVisibleAreaChanged(visible:Rect) { area.set(visible); draw() }
     private fun stopTracking() {
         handler.removeCallbacks(tick)
-        runCatching { gps.removeUpdates(this) }
-        fix=null
+        tracker.stop()
+        map.marker=null
     }
     private fun switch(next:Mode) {
         if(!active)return
         stopTracking()
-        mode=next
+        mode=if(next==Mode.MAP && mode==Mode.GPS && Shared.target!=null)Mode.ROUTE else next
         started=SystemClock.elapsedRealtime()
-        message="等待手機 GPS"
-        if(next==Mode.GPS) {
-            try {
-                if(ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED)
-                    message="請先在手機授權精確定位"
-                else if(!gps.isProviderEnabled(LocationManager.GPS_PROVIDER)) message="手機 GPS 未開啟"
-                else gps.requestLocationUpdates(LocationManager.GPS_PROVIDER,1000L,2f,this,Looper.getMainLooper())
-            } catch(e:SecurityException) { message="定位受限制" }
-              catch(e:IllegalArgumentException) { message="GPS 不可用" }
-        }
+        if(next==Mode.GPS)tracker.start()
         invalidate()
         tick.run()
     }
-    override fun onLocationChanged(location:Location) {
-        if(active && mode==Mode.GPS) { fix=location; draw() }
-    }
-    override fun onProviderDisabled(provider:String) { fix=null; message="GPS 已關閉"; draw() }
-    override fun onProviderEnabled(provider:String) { message="等待手機 GPS"; draw() }
-    @Deprecated("Legacy Android callback")
-    override fun onStatusChanged(provider:String?,status:Int,extras:Bundle?) {}
     private fun progress()=((SystemClock.elapsedRealtime()-started)/100).toInt().coerceAtMost(Demo.total)
     private val tick=object:Runnable {
         override fun run() {
@@ -137,55 +123,36 @@ private class MapScreen(private val ctx:CarContext):Screen(ctx),DefaultLifecycle
             try { render(c) } finally { s.unlockCanvasAndPost(c) }
         } catch(_:Surface.OutOfResourcesException) {} catch(_:IllegalArgumentException) {} catch(_:IllegalStateException) {}
     }
-    private val paths=Array(3){Path()}
     private val ink=Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap=Paint.Cap.ROUND; strokeJoin=Paint.Join.ROUND }
     private fun render(c:Canvas) {
         val r=Rect(0,0,c.width,c.height)
-        if(!area.isEmpty) r.intersect(area)
+        if(!area.isEmpty)r.intersect(area)
         val unit=minOf(r.width()/560f,r.height()/300f).coerceAtLeast(0.3f)
-        val cx=r.exactCenterX()
-        val cy=r.top+r.height()*0.57f
         val demo=mode==Mode.DEMO
         val m=progress()
         val (leg,pos)=Demo.sample(m)
-        val loc=fix
-        val fresh=loc?.takeIf { (SystemClock.elapsedRealtimeNanos()-it.elapsedRealtimeNanos) in 0L..15000000000L }
-        val point=fresh?.let { Point(it.longitude,it.latitude) }
-        val live=point?.takeIf { it.inHK() && fresh!=null && fresh.hasAccuracy() && fresh.accuracy<=100 }
-        val center=if(demo) pos else live?:Point(114.17,22.32)
-        val scale=unit*if(demo) 30000f else if(live!=null) 22000f else 5500f
-        fun x(lon:Double)=cx+((lon-center.x)*scale).toFloat()
-        fun y(lat:Double)=cy+((center.y-lat)*scale*1.08).toFloat()
-        c.drawColor(0xff10212d.toInt())
-        ink.style=Paint.Style.STROKE
-        if(demo) {
+        if(demo){
+            c.drawColor(0xff10212d.toInt())
             val p=Path()
-            Demo.route.forEachIndexed { i,a -> if(i==0)p.moveTo(x(a.x),y(a.y)) else p.lineTo(x(a.x),y(a.y)) }
-            ink.strokeWidth=9*unit
-            ink.color=0xff53dfba.toInt()
+            val cx=r.exactCenterX();val cy=r.exactCenterY()
+            Demo.route.forEachIndexed { i,a ->
+                val x=cx+((a.x-pos.x)*30000*unit).toFloat()
+                val y=cy+((pos.y-a.y)*32400*unit).toFloat()
+                if(i==0)p.moveTo(x,y) else p.lineTo(x,y)
+            }
+            ink.style=Paint.Style.STROKE;ink.strokeWidth=9*unit;ink.color=0xff53dfba.toInt()
             c.drawPath(p,ink)
-        } else {
-            paths.forEach { it.rewind() }
-            for(road in roads) {
-                if((road.tier==0 && live==null) || x(road.east.toDouble())<0 || x(road.west.toDouble())>c.width ||
-                    y(road.north.toDouble())>c.height || y(road.south.toDouble())<0) continue
-                val path=paths[road.tier]
-                val v=road.xy
-                path.moveTo(x(v[0].toDouble()),y(v[1].toDouble()))
-                for(i in 2 until v.size step 2)path.lineTo(x(v[i].toDouble()),y(v[i+1].toDouble()))
-            }
-            paths.forEachIndexed { i,p ->
-                ink.strokeWidth=(1f+i)*unit
-                ink.color=intArrayOf(0xff354e5e.toInt(),0xff567586.toInt(),0xff96b6c7.toInt())[i]
-                c.drawPath(p,ink)
-            }
-        }
-        ink.style=Paint.Style.FILL
-        if(live!=null || demo) {
-            ink.color=Color.WHITE
-            c.drawCircle(cx,cy,11*unit,ink)
-            ink.color=0xff008d84.toInt()
-            c.drawCircle(cx,cy,7*unit,ink)
+            ink.style=Paint.Style.FILL;ink.color=-1;c.drawCircle(cx,cy,10*unit,ink)
+        }else{
+            val save=c.save()
+            c.drawColor(0xff10212d.toInt())
+            c.translate(r.left.toFloat(),r.top.toFloat())
+            map.d=unit
+            map.layout(0,0,r.width(),r.height())
+            if(mode==Mode.ROUTE)Shared.fit(map.camera,r.width()/unit.toDouble(),r.height()/unit.toDouble())
+            else if(mode==Mode.MAP)map.camera.move(Point(114.17,22.32),4800.0)
+            map.draw(c)
+            c.restoreToCount(save)
         }
         val title=when {
             demo -> "模擬  ·  "+when(leg) {
@@ -195,16 +162,14 @@ private class MapScreen(private val ctx:CarContext):Screen(ctx),DefaultLifecycle
                 else -> "已完成"
             }
             failed -> "圖資載入失敗"
-            roads.isEmpty() -> "載入香港道路…"
-            mode==Mode.MAP -> "香港  ·  離線預覽"
-            loc==null -> message
-            fresh==null -> "定位已過期"
-            point?.inHK()!=true -> "超出香港圖幅"
-            live==null -> "定位精度不足"
-            else -> "GPS  ±${fresh.accuracy.toInt()} m"
+            !ready -> "載入香港圖資…"
+            mode==Mode.MAP -> "香港 · 離線預覽"
+            mode==Mode.ROUTE -> (Shared.target?.name?:"").take(11)+(Shared.plan?.let{" · ${it.metres} m"}?:"")
+            else -> message
         }
         fun label(value:String,right:Float,base:Float,size:Float) {
             ink.textSize=size*unit
+            if(ink.measureText(value)>r.width()*0.88f)ink.textSize*=r.width()*0.88f/ink.measureText(value)
             ink.textAlign=Paint.Align.RIGHT
             ink.color=0xf509161f.toInt()
             c.drawRoundRect(right-ink.measureText(value)-18*unit,base+ink.ascent()-6*unit,right+8*unit,base+ink.descent()+6*unit,8*unit,8*unit,ink)

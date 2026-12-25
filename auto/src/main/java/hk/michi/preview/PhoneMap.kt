@@ -8,9 +8,9 @@ import android.view.*
 import java.io.DataInputStream
 import kotlin.math.*
 
-class PhoneMap(context:Context, val onPan:()->Unit, val loaded:(Boolean)->Unit):View(context) {
+class PhoneMap(context:Context, val onPan:()->Unit, val loaded:(Boolean)->Unit, val pin:(Point)->Unit={}):View(context) {
     val camera=Camera()
-    private val d=resources.displayMetrics.density
+    var d=resources.displayMetrics.density
     private var roads=emptyList<Road>()
     private val paths=Array(3){Path()}
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -31,8 +31,8 @@ class PhoneMap(context:Context, val onPan:()->Unit, val loaded:(Boolean)->Unit):
         set(value){field=value;invalidate()}
     private var closed=false
     private val loader=Thread {
-        val result=runCatching { readRoads(DataInputStream(context.assets.open("hk-roads.bin").buffered())) }
-        post {
+        val result=runCatching { Shared.load(context.applicationContext) }
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
             if(!closed) {
                 roads=result.getOrDefault(emptyList())
                 loaded(result.isSuccess)
@@ -40,7 +40,7 @@ class PhoneMap(context:Context, val onPan:()->Unit, val loaded:(Boolean)->Unit):
             }
         }
     }.apply { start() }
-    fun close(){closed=true;loader.interrupt()}
+    fun close(){closed=true}
     fun zoom(factor:Double){camera.transform(0.0,0.0,factor);invalidate()}
     private val pinch=ScaleGestureDetector(context,object:ScaleGestureDetector.SimpleOnScaleGestureListener(){
         override fun onScale(g:ScaleGestureDetector):Boolean {
@@ -51,6 +51,7 @@ class PhoneMap(context:Context, val onPan:()->Unit, val loaded:(Boolean)->Unit):
         }
     })
     private val drag=GestureDetector(context,object:GestureDetector.SimpleOnGestureListener(){
+        override fun onLongPress(e:MotionEvent){pin(camera.ground((e.x-width/2.0)/d,(e.y-height/2.0)/d))}
         override fun onDown(e:MotionEvent)=true
         override fun onSingleTapUp(e:MotionEvent)=performClick()
         override fun onDoubleTap(e:MotionEvent):Boolean {
@@ -75,13 +76,35 @@ class PhoneMap(context:Context, val onPan:()->Unit, val loaded:(Boolean)->Unit):
         return true
     }
     override fun onDraw(c:Canvas) {
-        c.drawColor(0xff0e202e.toInt())
+        val day=Shared.day
+        val bg=if(day)0xffedf2ef.toInt() else 0xff0e202e.toInt()
+        c.drawColor(bg)
         val z=camera.scale*d
         val p=camera.center
         fun x(lon:Double)=(width/2.0+(lon-p.x)*z).toFloat()
         fun y(lat:Double)=(height/2.0+(p.y-lat)*z*1.08).toFloat()
         val halfW=width/(2*z)
         val halfH=height/(2.16*z)
+        val atlas=Shared.atlas
+        val outline=Path()
+        if(atlas!=null)for(shape in atlas.shapes){
+            if(shape.kind==4 && camera.scale<18000)continue
+            val r=shape.road
+            if(r.east<p.x-halfW || r.west>p.x+halfW || r.north<p.y-halfH || r.south>p.y+halfH)continue
+            val v=r.xy
+            outline.rewind()
+            outline.moveTo(x(v[0].toDouble()),y(v[1].toDouble()))
+            for(i in 2 until v.size step 2)outline.lineTo(x(v[i].toDouble()),y(v[i+1].toDouble()))
+            paint.style=if(shape.kind==1)Paint.Style.STROKE else Paint.Style.FILL
+            paint.strokeWidth=1.6f*d
+            paint.color=when(shape.kind){
+                1 -> if(day)0xff509cc4.toInt() else 0xff3475a1.toInt()
+                2 -> if(day)0xffb8dbf5.toInt() else 0xff123c59.toInt()
+                3 -> if(day)0xffc3e3ca.toInt() else 0xff153e39.toInt()
+                else -> if(day)0xffd6dddf.toInt() else 0xff213642.toInt()
+            }
+            c.drawPath(outline,paint)
+        }
         paths.forEach { it.rewind() }
         for(road in roads) {
             if(road.east<p.x-halfW || road.west>p.x+halfW || road.north<p.y-halfH || road.south>p.y+halfH)continue
@@ -94,9 +117,20 @@ class PhoneMap(context:Context, val onPan:()->Unit, val loaded:(Boolean)->Unit):
         paint.style=Paint.Style.STROKE
         val weight=(camera.scale/4800).pow(0.42).coerceIn(0.32,2.5).toFloat()
         paths.forEachIndexed { tier,path ->
-            paint.color=palette[tier]
+            paint.color=if(day)intArrayOf(0xffc2c9ca.toInt(),0xff91a8af.toInt(),0xff587790.toInt())[tier] else palette[tier]
             paint.strokeWidth=(1f+0.65f*tier)*weight*d
             c.drawPath(path,paint)
+        }
+        Shared.plan?.let { plan ->
+            outline.rewind()
+            plan.points.forEachIndexed { i,a -> if(i==0)outline.moveTo(x(a.x),y(a.y)) else outline.lineTo(x(a.x),y(a.y)) }
+            paint.style=Paint.Style.STROKE
+            paint.strokeWidth=5*d
+            paint.color=if(day)0xff005bd2.toInt() else 0xff4de9ce.toInt()
+            c.drawPath(outline,paint)
+            paint.style=Paint.Style.FILL
+            val start=plan.points.first()
+            c.drawCircle(x(start.x),y(start.y),6*d,paint)
         }
         paint.textSize=14*d
         val placed=mutableListOf<Point>()
@@ -107,11 +141,34 @@ class PhoneMap(context:Context, val onPan:()->Unit, val loaded:(Boolean)->Unit):
             placed.add(at)
             paint.style=Paint.Style.STROKE
             paint.strokeWidth=4*d
-            paint.color=0xff0e202e.toInt()
+            paint.color=bg
             c.drawText(name,px,py,paint)
             paint.style=Paint.Style.FILL
-            paint.color=0xffe2f0fa.toInt()
+            paint.color=if(day)0xff203541.toInt() else 0xffe2f0fa.toInt()
             c.drawText(name,px,py,paint)
+        }
+        paint.textSize=12*d
+        if(atlas!=null && camera.scale>=6500)for(a in atlas.labels){
+            if(placed.size>38)break
+            if(a.rank==3 && camera.scale<27000 || a.rank==2 && camera.scale<11000)continue
+            if(abs(a.p.x-p.x)>halfW || abs(a.p.y-p.y)>halfH)continue
+            val px=x(a.p.x);val py=y(a.p.y)
+            if(placed.any{abs(x(it.x)-px)<115*d && abs(y(it.y)-py)<29*d})continue
+            val name=a.name.substringBefore(" · ").take(14)
+            if(px<paint.measureText(name)/2 || px>width-paint.measureText(name)/2)continue
+            placed.add(a.p)
+            paint.style=Paint.Style.STROKE;paint.strokeWidth=4*d;paint.color=bg
+            c.drawText(name,px,py,paint)
+            paint.style=Paint.Style.FILL
+            paint.color=if(day)0xff183943.toInt() else 0xffcce0ea.toInt()
+            c.drawText(name,px,py,paint)
+        }
+        Shared.target?.p?.let {
+            paint.style=Paint.Style.FILL
+            paint.color=-1
+            c.drawCircle(x(it.x),y(it.y),9*d,paint)
+            paint.color=0xffee5941.toInt()
+            c.drawCircle(x(it.x),y(it.y),6*d,paint)
         }
         marker?.let {
             paint.style=Paint.Style.FILL

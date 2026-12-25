@@ -6,11 +6,23 @@ on:
     paths: ['auto/src/**', 'auto/build.gradle.kts', '.github/workflows/auto.yml']
 permissions:
   contents: write
+  actions: read
 jobs:
   preview:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch pinned offline atlas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p auto/src/main/assets
+          if gh release download v0.0.5 -p atlas.bin -p provenance.txt; then
+            mv atlas.bin auto/src/main/assets/
+          else
+            gh run download 51836257379 -n atlas
+          fi
+          echo "8494487b41a11d6c0e69cde7c4adb97516a250829acc3e2c5d581ce12cc5a728  auto/src/main/assets/atlas.bin" | sha256sum -c -
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,7 +32,7 @@ jobs:
           set -euo pipefail
           python3 tools/check.py
           bash gradlew :auto:testDebugUnitTest :auto:assembleDebug :auto:lintDebug :app:assembleDebug --no-daemon
-          APK=Michi-Drive-v0.0.4-Auto-Preview.apk
+          APK=Michi-Drive-v0.0.5-Auto-Preview.apk
           cp auto/build/outputs/apk/debug/auto-debug.apk "$APK"
           BT="$ANDROID_HOME/build-tools/35.0.0"
           "$BT/apksigner" verify "$APK"
@@ -37,6 +49,6 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view v0.0.4 >/dev/null 2>&1; then
-            gh release create v0.0.4 *.apk SHA256SUMS permissions.txt --target "$GITHUB_SHA" --prerelease --title 'Michi Drive v0.0.4 · Phone map and Android Auto preview' --notes 'Pixel offline map and DHU debug build. Parked tests only. Simulated turns, optional foreground GPS. No routing or cluster output. For real Android Auto use Play Internal App Sharing, not direct APK installation. See auto/README.md.'
+          if ! gh release view v0.0.5 >/dev/null 2>&1; then
+            gh release create v0.0.5 *.apk auto/src/main/assets/atlas.bin provenance.txt SHA256SUMS permissions.txt --target "$GITHUB_SHA" --prerelease --title 'Michi Drive v0.0.5 · HK offline atlas and Android Auto preview' --notes 'Pixel offline map and DHU debug build. Parked tests only. Simulated turns, optional foreground GPS. Experimental offline route preview only. No guidance or cluster output. For real Android Auto use Play Internal App Sharing, not direct APK installation. See auto/README.md.'
           fi

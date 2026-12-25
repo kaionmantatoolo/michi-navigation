@@ -5,3 +5,4 @@ local.properties
 *.iml
 
 standalone-output/
+/auto/src/main/assets/atlas.bin
