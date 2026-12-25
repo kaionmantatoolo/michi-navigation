@@ -14,6 +14,9 @@ class PhoneMap(context:Context, val onPan:()->Unit, val loaded:(Boolean)->Unit, 
     var d=resources.displayMetrics.density
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {strokeJoin=Paint.Join.ROUND;strokeCap=Paint.Cap.ROUND}
     private val outline=Path()
+    private var cachedPlan:Plan?=null
+    private val projected=Path()
+    private val matrix=android.graphics.Matrix()
     private val worker=java.util.concurrent.Executors.newSingleThreadExecutor()
     private val main=android.os.Handler(android.os.Looper.getMainLooper())
     private val renderer=BaseRenderer()
@@ -119,13 +122,24 @@ class PhoneMap(context:Context, val onPan:()->Unit, val loaded:(Boolean)->Unit, 
             c.drawBitmap(old.image,null,RectF(cx-w,cy-h,cx+w,cy+h),paint)
         }
         if(old?.shot!=current)schedule(current)
-        Shared.plan?.let { plan ->
+        if(Shared.plan!==cachedPlan){
+            cachedPlan=Shared.plan
             outline.rewind()
-            plan.points.forEachIndexed { i,a -> if(i==0)outline.moveTo(x(a.x),y(a.y)) else outline.lineTo(x(a.x),y(a.y)) }
+            cachedPlan?.points?.forEachIndexed { i,a ->
+                val u=((a.x-114.17)*10000).toFloat()
+                val v=((22.32-a.y)*10800).toFloat()
+                if(i==0)outline.moveTo(u,v) else outline.lineTo(u,v)
+            }
+        }
+        cachedPlan?.let { plan ->
+            val k=(z/10000).toFloat()
+            matrix.setScale(k,k)
+            matrix.postTranslate(x(114.17),y(22.32))
+            outline.transform(matrix,projected)
             paint.style=Paint.Style.STROKE
             paint.strokeWidth=5*d
-            paint.color=if(day)0xff005bd2.toInt() else 0xff4de9ce.toInt()
-            c.drawPath(outline,paint)
+            paint.color=if(current.day)0xff005bd2.toInt() else 0xff4de9ce.toInt()
+            c.drawPath(projected,paint)
             paint.style=Paint.Style.FILL
             val start=plan.points.first()
             c.drawCircle(x(start.x),y(start.y),6*d,paint)
