@@ -1,6 +1,6 @@
 # Michi Drive
 
-[Android Auto v0.0.3 preview · Pixel setup and parked tests](auto/README.md) | [Releases](https://github.com/kaionmantatoolo/michi-navigation/releases)
+[Android Auto v0.0.4 preview · Pixel setup and parked tests](auto/README.md) | [Releases](https://github.com/kaionmantatoolo/michi-navigation/releases)
 
 The projected phone app and the older App Lab build below are separate packages. Neither provides real route guidance.
 
