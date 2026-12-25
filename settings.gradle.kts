@@ -7,3 +7,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Michi-Drive"
 include(":app")
+include(":auto")
