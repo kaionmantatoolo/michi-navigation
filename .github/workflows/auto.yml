@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           python3 tools/check.py
           bash gradlew :auto:testDebugUnitTest :auto:assembleDebug :auto:lintDebug :app:assembleDebug --no-daemon
-          APK=Michi-Drive-v0.0.5-Auto-Preview.apk
+          APK=Michi-Drive-v0.0.6-Auto-Preview.apk
           cp auto/build/outputs/apk/debug/auto-debug.apk "$APK"
           BT="$ANDROID_HOME/build-tools/35.0.0"
           "$BT/apksigner" verify "$APK"
@@ -49,6 +49,6 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view v0.0.5 >/dev/null 2>&1; then
-            gh release create v0.0.5 *.apk auto/src/main/assets/atlas.bin provenance.txt SHA256SUMS permissions.txt --target "$GITHUB_SHA" --prerelease --title 'Michi Drive v0.0.5 · HK offline atlas and Android Auto preview' --notes 'Pixel offline map and DHU debug build. Parked tests only. Simulated turns, optional foreground GPS. Experimental offline route preview only. No guidance or cluster output. For real Android Auto use Play Internal App Sharing, not direct APK installation. See auto/README.md.'
+          if ! gh release view v0.0.6 >/dev/null 2>&1; then
+            gh release create v0.0.6 *.apk auto/src/main/assets/atlas.bin provenance.txt SHA256SUMS permissions.txt --target "$GITHUB_SHA" --prerelease --title 'Michi Drive v0.0.6 · Expressive phone layout and adaptive map renderer' --notes 'Pixel offline map and DHU debug build. Parked tests only. Simulated turns, optional foreground GPS. Experimental offline route preview only. No guidance or cluster output. For real Android Auto use Play Internal App Sharing, not direct APK installation. See auto/README.md.'
           fi

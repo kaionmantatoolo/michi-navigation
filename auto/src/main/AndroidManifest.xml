@@ -4,7 +4,7 @@
     <uses-permission android:name="androidx.car.app.ACCESS_SURFACE"/>
     <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES"/>
     <application android:label="Michi Drive Preview" android:icon="@drawable/ic_michi"
-        android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
+        android:allowBackup="false" android:theme="@style/MichiExpressive">
         <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc"/>
         <meta-data android:name="androidx.car.app.minCarApiLevel" android:value="1"/>
         <activity android:name=".Setup" android:exported="true">

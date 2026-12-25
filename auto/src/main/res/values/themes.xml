@@ -1,0 +1,15 @@
+<resources>
+    <style name="MichiExpressive" parent="Theme.Material3Expressive.Dark.NoActionBar">
+        <item name="colorPrimary">#80E6D1</item>
+        <item name="colorOnPrimary">#00382F</item>
+        <item name="colorSurface">#101E26</item>
+        <item name="colorOnSurface">#ECF6F8</item>
+        <item name="android:windowBackground">#0E202E</item>
+    </style>
+    <style name="MichiLight" parent="Theme.Material3Expressive.Light.NoActionBar">
+        <item name="colorPrimary">#006B59</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurface">#F2F8F7</item>
+        <item name="colorOnSurface">#102820</item>
+    </style>
+</resources>

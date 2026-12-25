@@ -40,14 +40,14 @@ private class MapScreen(private val ctx:CarContext):Screen(ctx),DefaultLifecycle
     private val tracker=Tracker(ctx){f,msg->
         message=msg
         map.marker=f?.point
-        if(f!=null)map.camera.move(f.point,if(f.precise())19000.0 else 8500.0)
+        if(f!=null)map.camera.move(f.point)
         draw()
     }
     private val sync:()->Unit={
         if(mode!=Mode.DEMO && mode!=Mode.GPS)mode=if(Shared.target!=null)Mode.ROUTE else Mode.MAP
         draw();invalidate()
     }
-    init { lifecycle.addObserver(this) }
+    init { map.redraw={draw()}; lifecycle.addObserver(this) }
     override fun onGetTemplate():Template {
         val actions=ActionStrip.Builder()
         fun button(label:String,next:Mode) {
@@ -103,7 +103,7 @@ private class MapScreen(private val ctx:CarContext):Screen(ctx),DefaultLifecycle
         stopTracking()
         mode=if(next==Mode.MAP && mode==Mode.GPS && Shared.target!=null)Mode.ROUTE else next
         started=SystemClock.elapsedRealtime()
-        if(next==Mode.GPS)tracker.start()
+        if(next==Mode.GPS){map.camera.move(map.camera.center,16000.0);tracker.start()}
         invalidate()
         tick.run()
     }
@@ -112,7 +112,7 @@ private class MapScreen(private val ctx:CarContext):Screen(ctx),DefaultLifecycle
         override fun run() {
             if(!active)return
             draw()
-            if(mode==Mode.GPS || (mode==Mode.DEMO && progress()<Demo.total)) handler.postDelayed(this,1000)
+            if((mode==Mode.DEMO && progress()<Demo.total)) handler.postDelayed(this,1000)
         }
     }
     private fun draw() {

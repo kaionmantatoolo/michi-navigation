@@ -4,6 +4,8 @@ import android.content.Context
 import java.io.DataInputStream
 
 object Shared {
+    @Volatile var layers:Layers?=null
+        private set
     private var roads:List<Road>?=null
     @Volatile var atlas:Atlas?=null
         private set
@@ -11,6 +13,7 @@ object Shared {
         roads?.let{return it}
         val base=readRoads(DataInputStream(ctx.assets.open("hk-roads.bin").buffered()))
         atlas=DataInputStream(ctx.assets.open("atlas.bin").buffered()).use { Atlas(it) }
+        layers=Layers(base,requireNotNull(atlas))
         roads=base
         return base
     }

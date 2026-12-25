@@ -22,6 +22,10 @@ class AtlasTest {
         assertNotNull(plan)
         assertTrue(plan!!.metres in 2000..15000)
         assertTrue(plan.streets.isNotEmpty())
+        val a=atlas.search("旺角",start).first()
+        val b=atlas.search("尖沙咀",start).first()
+        assertNotNull(atlas.route(a.p,b.p))
+        assertNull(atlas.route(a.p,a.p))
         assertNull(atlas.route(Point(0.0,0.0),start))
     }
 }
