@@ -1,0 +1,21 @@
+name: Validate HK offline atlas
+on:
+  push:
+    paths: ['tools/atlas.py','.github/workflows/atlas.yml']
+permissions:
+  contents: read
+jobs:
+  atlas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install osmium
+          curl --retry 3 -fsSL https://download.geofabrik.de/asia/china/hong-kong/hong-kong-latest.osm.pbf -o hk.pbf
+          python tools/atlas.py hk.pbf | tee provenance.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas
+          path: |
+            auto/src/main/assets/atlas.bin
+            provenance.txt
