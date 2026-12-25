@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['auto/**', '.github/workflows/auto.yml']
+    paths: ['auto/src/**', 'auto/build.gradle.kts', '.github/workflows/auto.yml']
 permissions:
   contents: write
 jobs:

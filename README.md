@@ -1,3 +1,9 @@
+# Michi Drive
+
+[Android Auto v0.0.3 preview · Pixel setup and parked tests](auto/README.md) | [Releases](https://github.com/kaionmantatoolo/michi-navigation/releases)
+
+The projected phone app and the older App Lab build below are separate packages. Neither provides real route guidance.
+
 # Michi Drive — v0.0.2 HK RHD Edition
 
 Former Z-Nav project, independent Android Studio Kotlin application for Hong Kong Zeekr 7X RHD base (OS 2.1.2; reported API 32). Package: `io.github.kaionmantatoolo.michi`.
