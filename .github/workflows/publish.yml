@@ -1,0 +1,43 @@
+name: Publish verified parked-test APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'downloads/Michi-Drive-v0.0.2-HK-RHD.apk'
+      - '.github/workflows/publish.yml'
+permissions:
+  contents: write
+concurrency:
+  group: michi-release-0.0.2
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify exact supplied APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd downloads && sha256sum -c SHA256SUMS)
+          BT="$(dirname "$(find "${ANDROID_HOME:?}/build-tools" -type f -name apksigner -print -quit)")"
+          test -x "$BT/apksigner"
+          APK=downloads/Michi-Drive-v0.0.2-HK-RHD.apk
+          "$BT/apksigner" verify --verbose "$APK"
+          "$BT/aapt2" dump permissions "$APK" | tee permissions.txt
+          python3 tools/check_apk_permissions.py permissions.txt
+          "$BT/aapt2" dump badging "$APK" | grep -F "versionName='0.0.2'"
+      - name: Publish exact binary
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.0.2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; not overwriting"
+          else
+            gh release create v0.0.2 downloads/Michi-Drive-v0.0.2-HK-RHD.apk downloads/SHA256SUMS downloads/signing-certificate.txt TEST_RESULTS.md --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Michi Drive v0.0.2 — HK RHD" --prerelease --notes "Parked test only. Offline HK roads, experimental native renderer and optional one-shot GPS diagnostics. NO real navigation or instrument-cluster integration. Locally compiled and signature checked; not on-car tested."
+          fi

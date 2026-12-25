@@ -1,0 +1,859 @@
+{
+  "version": 8,
+  "name": "Michi-Drive synthetic night",
+  "sources": {
+    "fixture": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "land"
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    114.122,
+                    22.28
+                  ],
+                  [
+                    114.17800000000001,
+                    22.28
+                  ],
+                  [
+                    114.17800000000001,
+                    22.32
+                  ],
+                  [
+                    114.122,
+                    22.32
+                  ],
+                  [
+                    114.122,
+                    22.28
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "water"
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    114.122,
+                    22.303
+                  ],
+                  [
+                    114.138,
+                    22.305
+                  ],
+                  [
+                    114.146,
+                    22.302
+                  ],
+                  [
+                    114.158,
+                    22.306
+                  ],
+                  [
+                    114.17800000000001,
+                    22.305
+                  ],
+                  [
+                    114.17800000000001,
+                    22.32
+                  ],
+                  [
+                    114.122,
+                    22.32
+                  ],
+                  [
+                    114.122,
+                    22.303
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "park"
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    114.126,
+                    22.285
+                  ],
+                  [
+                    114.13600000000001,
+                    22.285
+                  ],
+                  [
+                    114.14,
+                    22.293
+                  ],
+                  [
+                    114.132,
+                    22.297
+                  ],
+                  [
+                    114.126,
+                    22.285
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "park"
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    114.16000000000001,
+                    22.283
+                  ],
+                  [
+                    114.17500000000001,
+                    22.285
+                  ],
+                  [
+                    114.174,
+                    22.295
+                  ],
+                  [
+                    114.162,
+                    22.292
+                  ],
+                  [
+                    114.16000000000001,
+                    22.283
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.126,
+                  22.282
+                ],
+                [
+                  114.128,
+                  22.292
+                ],
+                [
+                  114.125,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.13000000000001,
+                  22.282
+                ],
+                [
+                  114.132,
+                  22.292
+                ],
+                [
+                  114.129,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.134,
+                  22.282
+                ],
+                [
+                  114.13600000000001,
+                  22.292
+                ],
+                [
+                  114.13300000000001,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.138,
+                  22.282
+                ],
+                [
+                  114.14,
+                  22.292
+                ],
+                [
+                  114.137,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.14200000000001,
+                  22.282
+                ],
+                [
+                  114.144,
+                  22.292
+                ],
+                [
+                  114.141,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.146,
+                  22.282
+                ],
+                [
+                  114.14800000000001,
+                  22.292
+                ],
+                [
+                  114.14500000000001,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.15,
+                  22.282
+                ],
+                [
+                  114.152,
+                  22.292
+                ],
+                [
+                  114.149,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.15400000000001,
+                  22.282
+                ],
+                [
+                  114.156,
+                  22.292
+                ],
+                [
+                  114.153,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.158,
+                  22.282
+                ],
+                [
+                  114.16000000000001,
+                  22.292
+                ],
+                [
+                  114.15700000000001,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.162,
+                  22.282
+                ],
+                [
+                  114.164,
+                  22.292
+                ],
+                [
+                  114.161,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.16600000000001,
+                  22.282
+                ],
+                [
+                  114.168,
+                  22.292
+                ],
+                [
+                  114.165,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.17,
+                  22.282
+                ],
+                [
+                  114.17200000000001,
+                  22.292
+                ],
+                [
+                  114.16900000000001,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.174,
+                  22.282
+                ],
+                [
+                  114.176,
+                  22.292
+                ],
+                [
+                  114.173,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.123,
+                  22.284000000000002
+                ],
+                [
+                  114.14,
+                  22.285
+                ],
+                [
+                  114.152,
+                  22.284000000000002
+                ],
+                [
+                  114.162,
+                  22.283
+                ],
+                [
+                  114.177,
+                  22.284000000000002
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.123,
+                  22.288
+                ],
+                [
+                  114.14,
+                  22.289
+                ],
+                [
+                  114.152,
+                  22.288
+                ],
+                [
+                  114.162,
+                  22.287
+                ],
+                [
+                  114.177,
+                  22.288
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.123,
+                  22.292
+                ],
+                [
+                  114.14,
+                  22.293
+                ],
+                [
+                  114.152,
+                  22.292
+                ],
+                [
+                  114.162,
+                  22.291
+                ],
+                [
+                  114.177,
+                  22.292
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.123,
+                  22.296
+                ],
+                [
+                  114.14,
+                  22.297
+                ],
+                [
+                  114.152,
+                  22.296
+                ],
+                [
+                  114.162,
+                  22.295
+                ],
+                [
+                  114.177,
+                  22.296
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "minor"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.123,
+                  22.3
+                ],
+                [
+                  114.14,
+                  22.301000000000002
+                ],
+                [
+                  114.152,
+                  22.3
+                ],
+                [
+                  114.162,
+                  22.299
+                ],
+                [
+                  114.177,
+                  22.3
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "major"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.123,
+                  22.29
+                ],
+                [
+                  114.135,
+                  22.292
+                ],
+                [
+                  114.144,
+                  22.296
+                ],
+                [
+                  114.153,
+                  22.297
+                ],
+                [
+                  114.16000000000001,
+                  22.3
+                ],
+                [
+                  114.176,
+                  22.302
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "major"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.126,
+                  22.3
+                ],
+                [
+                  114.135,
+                  22.292
+                ],
+                [
+                  114.14,
+                  22.282
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "major"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.153,
+                  22.281000000000002
+                ],
+                [
+                  114.153,
+                  22.297
+                ],
+                [
+                  114.158,
+                  22.305
+                ],
+                [
+                  114.158,
+                  22.318
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "route"
+            },
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  114.135,
+                  22.292
+                ],
+                [
+                  114.144,
+                  22.296
+                ],
+                [
+                  114.153,
+                  22.297
+                ],
+                [
+                  114.158,
+                  22.305
+                ],
+                [
+                  114.158,
+                  22.317
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "kind": "marker"
+            },
+            "geometry": {
+              "type": "Point",
+              "coordinates": [
+                114.14200000000001,
+                22.295
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#142029"
+      }
+    },
+    {
+      "id": "land",
+      "type": "fill",
+      "source": "fixture",
+      "filter": [
+        "==",
+        "kind",
+        "land"
+      ],
+      "paint": {
+        "fill-color": "#25343D"
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "fixture",
+      "filter": [
+        "==",
+        "kind",
+        "water"
+      ],
+      "paint": {
+        "fill-color": "#182A39"
+      }
+    },
+    {
+      "id": "park",
+      "type": "fill",
+      "source": "fixture",
+      "filter": [
+        "==",
+        "kind",
+        "park"
+      ],
+      "paint": {
+        "fill-color": "#29483E"
+      }
+    },
+    {
+      "id": "minor",
+      "type": "line",
+      "source": "fixture",
+      "filter": [
+        "==",
+        "kind",
+        "minor"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#54636C",
+        "line-width": 2
+      }
+    },
+    {
+      "id": "major",
+      "type": "line",
+      "source": "fixture",
+      "filter": [
+        "==",
+        "kind",
+        "major"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#85949A",
+        "line-width": 4
+      }
+    },
+    {
+      "id": "route",
+      "type": "line",
+      "source": "fixture",
+      "filter": [
+        "==",
+        "kind",
+        "route"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#63C8FF",
+        "line-width": 6
+      }
+    },
+    {
+      "id": "marker",
+      "type": "circle",
+      "source": "fixture",
+      "filter": [
+        "==",
+        "kind",
+        "marker"
+      ],
+      "paint": {
+        "circle-radius": 8,
+        "circle-color": "#FFFFFF",
+        "circle-stroke-color": "#63C8FF",
+        "circle-stroke-width": 4
+      }
+    }
+  ]
+}

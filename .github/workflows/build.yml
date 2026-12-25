@@ -1,0 +1,46 @@
+name: Michi-Drive Android prototype
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Check fixture and build
+        run: |
+          python3 tools/check.py
+          ./gradlew --no-daemon :app:lintDebug :app:assembleDebug
+      - name: Check merged APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          BT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/35.0.0"
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          "$BT/apksigner" verify --verbose "$APK"
+          "$BT/aapt2" dump permissions "$APK" | tee permissions.txt
+          python3 tools/check_apk_permissions.py permissions.txt
+          "$BT/aapt2" dump badging "$APK" | tee badging.txt
+          grep -F "versionName='0.0.2'" badging.txt
+          cp "$APK" Michi-Drive-v0.0.2-HK-RHD-debug.apk
+          sha256sum Michi-Drive-v0.0.2-HK-RHD-debug.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Michi-Drive-v0.0.2-HK-RHD-debug
+          path: |
+            Michi-Drive-v0.0.2-HK-RHD-debug.apk
+            SHA256SUMS
+            permissions.txt
+            badging.txt
+          if-no-files-found: error
